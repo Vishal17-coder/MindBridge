@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getGroups, createGroup, getGroupPosts, createPost, joinGroup, leaveGroup, addComment, getPostComments } from '../controllers/group.controller';
+import { getGroups, createGroup, getGroupPosts, createPost, joinGroup, leaveGroup, addComment, getPostComments, deletePost } from '../controllers/group.controller';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
@@ -14,5 +14,6 @@ router.post('/:groupId/join', joinGroup);
 router.delete('/:groupId/leave', leaveGroup);
 router.post('/posts/:postId/comments', addComment);
 router.get('/posts/:postId/comments', getPostComments);
+router.delete('/posts/:postId', deletePost);
 
 export default router;

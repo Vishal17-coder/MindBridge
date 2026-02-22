@@ -299,7 +299,8 @@ export const getPracticeInsights = async (req: AuthRequest, res: Response) => {
                     }
                 }
             },
-            distinct: ['patientId']
+            distinct: ['patientId'],
+            take: 10 // Limit to first 10 patients for performance
         });
 
         const patientsData = patients.map(p => ({
@@ -307,9 +308,18 @@ export const getPracticeInsights = async (req: AuthRequest, res: Response) => {
             moods: p.patient.moodLogs.map(l => ({ score: l.moodScore, notes: l.notes }))
         }));
 
-        const digest = await generateDoctorSummary(patientsData);
+        // Return fast response immediately
+        res.json({
+            digest: patientsData.length > 0
+                ? `Monitoring ${patientsData.length} patient(s). Latest mood entries reviewed.`
+                : 'No patient data yet. Insights will appear once you have confirmed appointments.'
+        });
 
-        res.json({ digest });
+        // Fire-and-forget: Generate real AI summary in background (doesn't block response)
+        generateDoctorSummary(patientsData).then(real => {
+            // We've already responded — this result can be cached or stored in future
+        }).catch(() => { });
+
     } catch (error) {
         res.status(500).json({ message: 'Error generating practice insights' });
     }

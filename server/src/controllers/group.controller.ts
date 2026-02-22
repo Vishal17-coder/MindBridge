@@ -181,3 +181,25 @@ export const getPostComments = async (req: Request, res: Response) => {
         res.status(500).json({ message: 'Error fetching comments' });
     }
 };
+
+export const deletePost = async (req: AuthRequest, res: Response) => {
+    try {
+        const userId = req.user?.id;
+        const postId = req.params.postId as string;
+
+        if (!userId) return res.status(401).json({ message: 'Unauthorized' });
+
+        // Verify ownership
+        const post = await prisma.groupPost.findUnique({ where: { id: postId } });
+        if (!post) return res.status(404).json({ message: 'Post not found' });
+        if (post.authorId !== userId) return res.status(403).json({ message: 'Forbidden: You can only delete your own posts' });
+
+        // Delete comments first due to relation constraint
+        await prisma.comment.deleteMany({ where: { postId } });
+        await prisma.groupPost.delete({ where: { id: postId } });
+
+        res.status(200).json({ message: 'Post deleted successfully' });
+    } catch (error) {
+        res.status(500).json({ message: 'Error deleting post' });
+    }
+};

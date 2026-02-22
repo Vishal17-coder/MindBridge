@@ -45,6 +45,18 @@ export class SocketService {
                 });
             });
 
+            socket.on('webrtc_offer', (data: { roomId: string, sdp: any }) => {
+                socket.to(data.roomId).emit('webrtc_offer', { sdp: data.sdp });
+            });
+
+            socket.on('webrtc_answer', (data: { roomId: string, sdp: any }) => {
+                socket.to(data.roomId).emit('webrtc_answer', { sdp: data.sdp });
+            });
+
+            socket.on('webrtc_ice_candidate', (data: { roomId: string, candidate: any }) => {
+                socket.to(data.roomId).emit('webrtc_ice_candidate', { candidate: data.candidate });
+            });
+
             socket.on('leave_room', (data: { roomId: string }) => {
                 socket.to(data.roomId).emit('peer_disconnected');
                 socket.leave(data.roomId);
